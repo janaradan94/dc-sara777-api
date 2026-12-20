@@ -404,20 +404,79 @@ def health():
     return {"ok": True}
 
 
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS app_user (
+  id            BIGSERIAL PRIMARY KEY,
+  mobile        VARCHAR(10) NOT NULL UNIQUE CHECK (mobile ~ '^[0-9]{10}$'),
+  full_name     TEXT        NOT NULL,
+  email         TEXT        NOT NULL DEFAULT '',
+  password_hash TEXT        NOT NULL,
+  balance       NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS otp_code (
+  mobile     VARCHAR(10) PRIMARY KEY,
+  code       TEXT        NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  verified   BOOLEAN     NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS deposit (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     BIGINT NOT NULL REFERENCES app_user(id),
+  amount      NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+  utr         TEXT NOT NULL UNIQUE,
+  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','rejected')),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS withdrawal (
+  id             BIGSERIAL PRIMARY KEY,
+  user_id        BIGINT NOT NULL REFERENCES app_user(id),
+  amount         NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+  account_name   TEXT NOT NULL,
+  account_number TEXT NOT NULL,
+  bank_name      TEXT NOT NULL,
+  ifsc           TEXT NOT NULL,
+  status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','rejected')),
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at    TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS purchase_order (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT NOT NULL REFERENCES app_user(id),
+  category   TEXT NOT NULL,
+  item       TEXT NOT NULL,
+  price      NUMERIC(14,2) NOT NULL,
+  quantity   INTEGER NOT NULL CHECK (quantity > 0),
+  total      NUMERIC(16,2) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wallet_adjustment (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT NOT NULL REFERENCES app_user(id),
+  amount     NUMERIC(14,2) NOT NULL,
+  reason     TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS app_setting (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
+"""
+
+
 def create_tables():
-    """Runs your .sql table file when the app starts, so an empty database (like on Render) gets its tables.
-    Your SQL uses CREATE TABLE IF NOT EXISTS, so running it every start is safe and never deletes data."""
-    here = Path(__file__).resolve().parent
-    names = ("schema.sql", "db.sql", "database.sql", "tables.sql", "init.sql")
-    candidates = [d / n for d in (here, here.parent, here / "db", here.parent / "db") for n in names]
-    candidates += sorted(here.glob("*.sql")) + sorted(here.parent.glob("*.sql"))
-    sql_file = next((p for p in candidates if p.is_file()), None)
-    if sql_file is None:
-        print("WARNING: no .sql table file found next to main.py - tables were NOT created")
-        return
+    """Creates any missing tables when the app starts. Uses IF NOT EXISTS, so it never deletes data."""
     with pool.connection() as conn:
-        conn.execute(sql_file.read_text(encoding="utf-8"))
-    print(f"Tables ready (from {sql_file.name})")
+        conn.execute(SCHEMA_SQL)
+    print("Tables ready")
 
 
 user_api.add_api_route("/api/health", health)

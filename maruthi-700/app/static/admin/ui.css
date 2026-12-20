@@ -1,0 +1,56 @@
+/* DC SARA777 - shared look for the user page and the admin page.
+   Colours: saffron (--sf), maroon (--mr), gold (--gold). Change them here. */
+:root{color-scheme:light dark;--bg:light-dark(#fff7ef,#1a0d08);--card:light-dark(#ffffff,#2a1610);--ink:light-dark(#2b1208,#fbe9dc);--mute:light-dark(#7a5a4a,#c9a896);--sf:#e8590c;--mr:light-dark(#7a1f12,#b8402c);--gold:#f5b700;--line:light-dark(#f0dccd,#3d2219);--ok:#1f8a4c;--bad:#c62828}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.p{background:var(--sf);color:#fff}.s{background:var(--mr);color:#fff}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px;color:var(--mute)}
+.hide{display:none!important}
+.wide{width:100%;margin-top:18px}
+
+/* login */
+.auth{min-height:100vh;display:flex;flex-direction:column}
+.auth .hero{background:linear-gradient(160deg,var(--sf),#b83a06 60%,#7a1f12);color:#fff;padding:48px 24px 72px;text-align:center}
+.auth .hero h1{font-size:52px}.auth .hero p{margin:6px 0 0;opacity:.9}
+.auth .box{position:relative;z-index:1;background:var(--card);width:min(100% - 32px,440px);margin:-44px auto 24px;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(122,31,18,.15)}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:14px}
+.tabs button{flex:1;background:transparent;color:var(--mute);padding:0 8px;white-space:nowrap}.tabs button.on{background:var(--sf);color:#fff}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--sf);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:28px;flex:1}
+.top .ghost{background:rgba(255,255,255,.18);color:#fff;padding:0 12px;font-size:14px}
+.bal{background:#fff;color:var(--mr);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;text-align:right;line-height:1.2}
+.bal small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+main{padding:16px}
+h2.sec{font-size:24px;margin:22px 0 10px}
+h2.first{margin-top:4px}
+
+/* cards and lists */
+.wallet{background:linear-gradient(135deg,var(--mr),#4a0f08);color:#fff;border-radius:20px;padding:20px;display:grid;gap:14px}
+.wallet .amt{font-family:'Baloo 2',system-ui;font-size:44px;line-height:1}
+.wallet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wallet .row button:first-child{background:var(--gold);color:#3b1a00}
+.wallet .row button:last-child{background:#fff;color:var(--mr)}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
+.item b{display:block;font-size:15px}.item span{color:var(--mute);font-size:13px}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tag.pending{background:#fff1c2;color:#7a5200}.tag.done{background:#d6f5e1;color:var(--ok)}.tag.rejected{background:#fde0e0;color:var(--bad)}.tag.admin{background:#e7e0ff;color:#4527a0}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:16px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.qr{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center}
+.qr img{width:220px;max-width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff}
+.qr .none{width:220px;max-width:100%;aspect-ratio:1;margin:0 auto;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mute);font-size:14px;padding:16px}
+.upi{font-weight:600;margin-top:8px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:50}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

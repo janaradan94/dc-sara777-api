@@ -1,0 +1,60 @@
+### Use with the VS Code "REST Client" extension: click "Send Request" above each block.
+@base = http://localhost:8000
+@admin = http://localhost:9000
+
+### 1. Register a user
+# @name reg
+POST {{base}}/api/register
+Content-Type: application/json
+
+{ "full_name": "Ravi Kumar", "mobile": "9876543210", "email": "ravi@example.org", "password": "1234" }
+
+### 2. Log in as user
+# @name login
+POST {{base}}/api/login
+Content-Type: application/json
+
+{ "mobile": "9876543210", "password": "1234" }
+
+### 3. User: everything for my screens
+GET {{base}}/api/me/state
+Authorization: Bearer {{login.response.body.token}}
+
+### 4. User: deposit request
+POST {{base}}/api/deposits
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "amount": 1000, "utr": "UTR123456789" }
+
+### 5. Admin login
+# @name admin
+POST {{admin}}/api/admin/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+### 6. Admin: everything
+GET {{admin}}/api/admin/state
+Authorization: Bearer {{admin.response.body.token}}
+
+### 7. Admin: approve deposit 1
+POST {{admin}}/api/admin/deposits/1/review
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "action": "approve" }
+
+### 8. User: buy 3 Puma shirts at Rs 50
+POST {{base}}/api/orders
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "category": "Shirts", "item": "Puma Shirt", "price": 50, "quantity": 3 }
+
+### 9. Admin: add Rs 500 to user 1
+POST {{admin}}/api/admin/users/1/adjust
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{ "type": "add", "amount": 500, "reason": "Cash received at shop" }

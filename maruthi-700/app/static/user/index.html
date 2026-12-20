@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>DC SARA777</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div class="wrap">
+
+<!-- AUTH -->
+<section id="auth" class="auth">
+  <div class="hero">
+    <h1>DC SARA777</h1>
+    <p>Main Markets</p>
+  </div>
+  <div class="box">
+    <div class="tabs"><button id="tLogin" class="on" type="button">Login</button><button id="tReg" type="button">Register</button></div>
+    <form id="fLogin">
+      <label for="lMob">Mobile number</label>
+      <input id="lMob" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number">
+      <label for="lPw">Password</label>
+      <input id="lPw" type="password" required placeholder="Enter password">
+      <button class="btn-gold">Login</button>
+    </form>
+    <form id="fReg" class="hide">
+      <label for="rName">Full name</label>
+      <input id="rName" required maxlength="100" placeholder="Enter your name">
+      <label for="rMob">Mobile number</label>
+      <input id="rMob" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number">
+      <label for="rMail">Email (optional)</label>
+      <input id="rMail" type="email" maxlength="200" placeholder="you@example.com">
+      <label for="rPw">Password</label>
+      <input id="rPw" type="password" minlength="4" required placeholder="At least 4 characters">
+      <button class="btn-gold">Create Account</button>
+    </form>
+  </div>
+</section>
+
+<!-- HOME -->
+<section id="home" class="hide">
+  <header class="top">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+    <div class="brand"><span>DC</span> SARA777</div>
+    <div class="bal-pill" id="balTop">₹0.00</div>
+  </header>
+  <div class="qa-wrap">
+    <div class="qa-grid">
+      <button class="qa-btn" id="goDep" type="button"><div class="circle">＋</div><span>Deposit</span></button>
+      <button class="qa-btn" id="goWd" type="button"><div class="circle">－</div><span>Withdraw</span></button>
+      <button class="qa-btn" id="goWa" type="button"><div class="circle">💬</div><span>WhatsApp</span></button>
+    </div>
+  </div>
+  <div class="sec-pill">Main Markets</div>
+  <div class="markets" id="marketList"></div>
+</section>
+
+<!-- MARKET GAME TYPES MENU (exact video_1.mp4) -->
+<section id="marketGamePage" class="hide">
+  <header class="subhead">
+    <button class="back" data-back type="button">←</button>
+    <h2 id="mgTitle">SRIDEVI NIGHT</h2>
+    <div class="bal-pill" id="mgBal">₹0.00</div>
+  </header>
+  <div class="gtypes" id="gtypeList"></div>
+</section>
+
+<!-- BID SCREEN (exact video_1.mp4) -->
+<section id="bidPage" class="hide">
+  <header class="subhead">
+    <button class="back" id="bidBack" type="button">←</button>
+    <h2 id="bpTitle">SRIDEVI NIGHT All In One</h2>
+    <div class="bal-pill" id="bpBal">₹0.00</div>
+  </header>
+  <div class="pad">
+    <div class="sess-banner" id="sessBanner">
+      <span class="sess-badge" id="sessBadge">OPEN ACTIVE</span>
+      <span class="sess-desc" id="sessDesc">Bidding for OPEN Session (Single, Jodi, Pana)</span>
+      <button type="button" class="sess-change" id="sessChange">Change</button>
+    </div>
+    <div id="bidWorkspace"></div>
+    <div id="bidCartWrap"></div>
+  </div>
+  <div class="bid-bar">
+    <div class="bid-metrics">
+      <div><small>Bids</small><b id="bidCount">0</b></div>
+      <div><small>Points</small><b id="bidPoints">0</b></div>
+    </div>
+    <button type="button" class="btn-submit-bids" id="bidSubmitAll" disabled>Submit</button>
+  </div>
+</section>
+
+<!-- SELECT GAME TYPE / SESSION MODAL (Open / Close) -->
+<div class="modal hide" id="sessModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="font-size:19px">Select Game Type</h3>
+      <button type="button" id="sessClose" style="width:34px;height:34px;border-radius:50%;background:#fef3c7;color:#d97706;padding:0">✕</button>
+    </div>
+    <button type="button" class="sess-opt" data-sess="Open">
+      <div><b id="sessOpenLbl">Sridevi night Open</b><span>Bid running for Open</span></div>
+      <span class="sess-chk">✓</span>
+    </button>
+    <button type="button" class="sess-opt" data-sess="Close">
+      <div><b id="sessCloseLbl">Sridevi night Close</b><span>Bid running for Close</span></div>
+      <span class="sess-chk">✓</span>
+    </button>
+  </div>
+</div>
+
+<!-- DEPOSIT -->
+<section id="depPage" class="hide">
+  <header class="subhead">
+    <button class="back" data-back type="button">←</button>
+    <h2>Add Fund</h2>
+  </header>
+  <div class="pad">
+    <div class="u-strip">
+      <div><b id="dName">@User</b><span id="dMob"></span></div>
+      <div style="text-align:right"><small>Available Balance</small><b id="dBal">₹0.00</b></div>
+    </div>
+    <input id="dAmt" class="amt-big" type="number" min="300" step="any" value="300" placeholder="₹ 300" required>
+    <div class="presets" id="presets">
+      <button type="button" class="preset" data-amt="300">₹300</button>
+      <button type="button" class="preset" data-amt="500">₹500</button>
+      <button type="button" class="preset" data-amt="300">₹300</button>
+      <button type="button" class="preset" data-amt="400">₹400</button>
+      <button type="button" class="preset" data-amt="1000">₹1,000</button>
+      <button type="button" class="preset" data-amt="2000">₹2,000</button>
+    </div>
+    <div class="qr-card">
+      <div id="qrBox"></div>
+      <div class="upi-pill" id="upiTxt">UPI: Not set by admin yet</div>
+    </div>
+    <form id="fDep">
+      <div class="note" style="margin-top:0">Minimum deposit: ₹300</div>
+      <label for="dUtr">UTR / Transaction ID</label>
+      <input id="dUtr" required minlength="4" maxlength="40" placeholder="e.g. UTR987654321">
+      <button class="btn-gold">ADD CASH</button>
+    </form>
+  </div>
+</section>
+
+<!-- WITHDRAW -->
+<section id="wdPage" class="hide">
+  <header class="subhead">
+    <button class="back" data-back type="button">←</button>
+    <h2>Withdraw Fund</h2>
+  </header>
+  <div class="pad">
+    <div class="u-strip">
+      <div><b id="wNameTop">@User</b><span id="wMobTop"></span></div>
+      <div style="text-align:right"><small>Available Balance</small><b id="wBalTop">₹0.00</b></div>
+    </div>
+    <form id="fWd">
+      <input id="wAmt" class="amt-big" type="number" min="1" step="any" placeholder="₹ 0000" required>
+      <label for="wHolder">Account Holder Name</label><input id="wHolder" required>
+      <label for="wAcc">Account Number</label><input id="wAcc" inputmode="numeric" required>
+      <label for="wAcc2">Confirm Account Number</label><input id="wAcc2" inputmode="numeric" required>
+      <label for="wBank">Bank Name</label><input id="wBank" required>
+      <label for="wIfsc">IFSC Code</label><input id="wIfsc" required maxlength="11" style="text-transform:uppercase">
+      <button class="btn-gold">SEND REQUEST</button>
+    </form>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="historyPage" class="hide">
+  <header class="subhead"><button class="back" data-back type="button">←</button><h2>History</h2></header>
+  <div class="pad"><div class="list" id="myOrders"></div></div>
+</section>
+
+<!-- PASSBOOK -->
+<section id="passbookPage" class="hide">
+  <header class="subhead"><button class="back" data-back type="button">←</button><h2>Passbook</h2></header>
+  <div class="pad">
+    <div class="u-strip"><div><b>Wallet Balance</b></div><b id="pBal">₹0.00</b></div>
+    <div class="list" id="myTx"></div>
+  </div>
+</section>
+
+<!-- FUNDS -->
+<section id="fundsPage" class="hide">
+  <header class="subhead"><button class="back" data-back type="button">←</button><h2>Funds</h2></header>
+  <div class="pad">
+    <div class="u-strip"><div><b>Available Balance</b></div><b id="fBal">₹0.00</b></div>
+    <button class="btn-gold" id="fGoDep" type="button">＋ Deposit / Add Fund</button>
+    <button class="btn-dark" id="fGoWd" type="button">－ Withdraw Fund</button>
+  </div>
+</section>
+
+<!-- DRAWER -->
+<div class="drawer-bg hide" id="drawerBg"></div>
+<div class="drawer hide" id="drawer">
+  <div class="drawer-panel">
+    <div class="d-head"><div class="d-avatar" id="dAvatar">U</div><div><b id="drName">User</b><div id="drMob" style="font-size:12px"></div></div></div>
+    <button class="d-item" data-go="home" type="button">🏠 Main Markets</button>
+    <button class="d-item" data-go="depPage" type="button">💰 Add Fund</button>
+    <button class="d-item" data-go="wdPage" type="button">🏦 Withdraw Fund</button>
+    <button class="d-item" data-go="historyPage" type="button">📜 History</button>
+    <button class="d-item" data-go="passbookPage" type="button">📒 Passbook</button>
+    <button class="d-item" id="logoutBtn" type="button" style="color:var(--bad)">🚪 Logout</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav hide" id="bnav">
+  <button data-go="historyPage" type="button"><span>📜</span>HISTORY</button>
+  <button data-go="passbookPage" type="button"><span>📒</span>PASSBOOK</button>
+  <button data-go="home" class="home-btn on" type="button"><span>🏠</span>HOME</button>
+  <button data-go="fundsPage" type="button"><span>₹</span>FUNDS</button>
+  <button id="supportBtn" type="button"><span>💬</span>SUPPORT</button>
+</nav>
+
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const WHATSAPP_NUMBER = "919481360138";
+const MARKETS = [
+  { name: "SRIDEVI",          start: "06:00", bidEnd1: "11:30", res1: "11:35", open2: "11:35", close2: "12:30", res2: "12:35", days: "MON-SAT" },
+  { name: "TIME BAZAR",       start: "06:00", bidEnd1: "12:55", res1: "13:05", open2: "13:05", close2: "13:55", res2: "14:05", days: "MON-SAT" },
+  { name: "MADHUR DAY",       start: "06:00", bidEnd1: "13:25", res1: "13:30", open2: "13:30", close2: "14:20", res2: "14:25", days: "ALL DAY" },
+  { name: "RAJDHANI DAY",     start: "06:00", bidEnd1: "15:15", res1: "15:20", open2: "15:20", close2: "17:15", res2: "17:20", days: "MON-SAT" },
+  { name: "MILAN DAY",        start: "06:00", bidEnd1: "15:00", res1: "15:05", open2: "15:05", close2: "17:00", res2: "17:05", days: "MON-SAT" },
+  { name: "KALYAN",           start: "06:00", bidEnd1: "15:25", res1: "15:30", open2: "15:30", close2: "17:30", res2: "17:35", days: "MON-SAT" },
+  { name: "SRIDEVI NIGHT",    start: "14:00", bidEnd1: "19:10", res1: "19:15", open2: "19:15", close2: "20:10", res2: "20:15", days: "ALL DAY" },
+  { name: "MADHUR NIGHT",     start: "14:00", bidEnd1: "20:25", res1: "20:30", open2: "20:30", close2: "22:25", res2: "22:30", days: "MON-SAT" },
+  { name: "MILAN NIGHT",      start: "14:00", bidEnd1: "20:55", res1: "21:05", open2: "21:05", close2: "22:55", res2: "23:05", days: "MON-SAT" },
+  { name: "RAJDHANI NIGHT",   start: "14:00", bidEnd1: "21:35", res1: "21:40", open2: "21:40", close2: "23:35", res2: "23:40", days: "MON-FRI" },
+  { name: "KALYAN NIGHT",     start: "14:00", bidEnd1: "21:40", res1: "21:45", open2: "21:45", close2: "23:40", res2: "23:45", days: "MON-FRI" },
+  { name: "MAIN BAZAR",       start: "14:00", bidEnd1: "21:55", res1: "22:00", open2: "22:00", close2: "23:54", res2: "23:59", days: "MON-FRI" }
+];
+
+function toMin(hhmm){const[h,m]=hhmm.split(':').map(Number);return h*60+m;}
+function isMarketDayActive(days){
+  const d=new Date().getDay(); // 0=Sun, 1=Mon ... 6=Sat
+  if(days==='ALL DAY')return true;
+  if(days==='MON-SAT')return d>=1&&d<=6;
+  if(days==='MON-FRI')return d>=1&&d<=5;
+  return false;
+}
+function getMarketState(m){
+  if(!isMarketDayActive(m.days))return{open:false,label:'CLOSED ('+m.days+')',note:'Opens next active day at '+m.start};
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes();
+  const s=toMin(m.start), b1=toMin(m.bidEnd1), o2=toMin(m.open2), c2=toMin(m.close2);
+  if(mins>=s&&mins<b1)return{open:true,label:'OPEN (SESSION 1)',note:'Open bid until '+m.bidEnd1+' · Result '+m.res1};
+  if(mins>=b1&&mins<o2)return{open:false,label:'CLOSED (RESULT)',note:'Result '+m.res1+' · Reopens '+m.open2};
+  if(mins>=o2&&mins<c2)return{open:true,label:'OPEN (SESSION 2)',note:'Close bid until '+m.close2+' · Result '+m.res2};
+  return{open:false,label:'CLOSED',note:'Next open '+m.start+' ('+m.days+')'};
+}
+
+const GAME_TYPES = [
+  { id:"all_in_one", ico:"ALL", name:"All In One", hasSession:true },
+  { id:"single_digit", ico:"1", name:"Single Digit", hasSession:true },
+  { id:"single_bulk", ico:"1B", name:"Single Digit Bulk", hasSession:true },
+  { id:"jodi_digit", ico:"2", name:"Jodi Digit", hasSession:false },
+  { id:"jodi_bulk", ico:"2B", name:"Jodi Digit Bulk", hasSession:false },
+  { id:"single_pana", ico:"1P", name:"Single Panna", hasSession:true },
+  { id:"single_pana_bulk", ico:"1PB", name:"Single Panna Bulk", hasSession:true },
+  { id:"double_pana", ico:"2P", name:"Double Panna", hasSession:true },
+  { id:"double_pana_bulk", ico:"2PB", name:"Double Panna Bulk", hasSession:true },
+  { id:"triple_pana", ico:"3P", name:"Triple Panna", hasSession:true },
+  { id:"triple_pana_bulk", ico:"3PB", name:"Triple Panna Bulk", hasSession:true },
+  { id:"sp_motor", ico:"SP", name:"SP Motor Pana", hasSession:true },
+  { id:"dp_motor", ico:"DP", name:"DP Motor Pana", hasSession:true },
+  { id:"red_brackets", ico:"[]", name:"Red Brackets", hasSession:false },
+  { id:"odd_even", ico:"O/E", name:"Odd Even", hasSession:true },
+  { id:"group_jodi", ico:"GJ", name:"Group Jodi", hasSession:false },
+  { id:"digit_jodi", ico:"DJ", name:"Digit Based Jodi", hasSession:false },
+  { id:"sp_dp_tp", ico:"SDT", name:"SP DP TP", hasSession:true },
+  { id:"choice_pana", ico:"CP", name:"Choice Pana SP DP", hasSession:true },
+  { id:"half_sangam_a", ico:"HS", name:"Half Sangam A", hasSession:false },
+  { id:"half_sangam_b", ico:"HS", name:"Half Sangam B", hasSession:false },
+  { id:"full_sangam", ico:"FS", name:"Full Sangam", hasSession:false }
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const when=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+const TKEY='m700-user-token';
+let token='';try{token=localStorage.getItem(TKEY)||''}catch(e){}
+function setToken(t){token=t||'';try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
+async function api(path,data){
+  let r;
+  try{r=await fetch(path,{method:data===undefined?'GET':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data===undefined?undefined:JSON.stringify(data)})}
+  catch(e){throw new Error('Cannot reach server. Run run.bat first.')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&token){setToken('');db=null;show('auth')}
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Check your input');
+  return j;
+}
+
+let db=null, cur='auth', busy=false, selMarket=null, selGameType=null, selSession='Open', bidCart=[];
+async function refresh(){db=await api('/api/me/state');render();return db}
+async function act(btn,fn){if(busy)return;busy=true;if(btn)btn.disabled=true;try{await fn()}catch(e){toast(e.message)}finally{busy=false;if(btn)btn.disabled=false}}
+
+const pages=['auth','home','marketGamePage','bidPage','depPage','wdPage','historyPage','passbookPage','fundsPage'];
+function show(p){
+  cur=p;
+  pages.forEach(x=>$(x).classList.toggle('hide',x!==p));
+  $('bnav').classList.toggle('hide',p==='auth'||p==='marketGamePage'||p==='bidPage');
+  document.querySelectorAll('#bnav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+  closeDrawer();
+  window.scrollTo(0,0);
+  render();
+}
+function openDrawer(){$('drawerBg').classList.remove('hide');$('drawer').classList.remove('hide')}
+function closeDrawer(){$('drawerBg').classList.add('hide');$('drawer').classList.add('hide')}
+$('menuBtn').onclick=openDrawer; $('drawerBg').onclick=closeDrawer;
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('home'));
+document.querySelectorAll('#bnav button[data-go], .d-item[data-go]').forEach(b=>b.onclick=()=>{
+  const g=b.dataset.go;show(g);if(g==='depPage'||g==='passbookPage'||g==='historyPage')refresh().catch(()=>{});
+});
+$('goDep').onclick=$('fGoDep').onclick=()=>{show('depPage');refresh().catch(()=>{})};
+$('goWd').onclick=$('fGoWd').onclick=()=>show('wdPage');
+$('goWa').onclick=$('supportBtn').onclick=()=>{if(!WHATSAPP_NUMBER)return toast('WhatsApp contact is not set yet');window.open('https://wa.me/'+WHATSAPP_NUMBER,'_blank','noopener')};
+
+function authTab(t){$('tLogin').classList.toggle('on',t==='l');$('tReg').classList.toggle('on',t==='r');$('fLogin').classList.toggle('hide',t!=='l');$('fReg').classList.toggle('hide',t!=='r')}
+$('tLogin').onclick=()=>authTab('l'); $('tReg').onclick=()=>authTab('r');
+$('fLogin').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{const j=await api('/api/login',{mobile:$('lMob').value.trim(),password:$('lPw').value});setToken(j.token);await refresh();e.target.reset();show('home')})};
+$('fReg').onsubmit=e=>{e.preventDefault();const mob=$('rMob').value.trim();if(!/^\d{10}$/.test(mob))return toast('Enter 10-digit mobile');act(e.submitter,async()=>{const j=await api('/api/register',{full_name:$('rName').value.trim(),mobile:mob,email:$('rMail').value.trim(),password:$('rPw').value});setToken(j.token);await refresh();e.target.reset();show('home')})};
+$('logoutBtn').onclick=()=>{setToken('');db=null;authTab('l');show('auth')};
+
+function renderMarkets(){
+  $('marketList').innerHTML=MARKETS.map(m=>{
+    const st=getMarketState(m);
+    const badgeStyle=st.open?'':'background:#fee2e2;color:#991b1b';
+    const borderStyle=st.open?'':'border-left-color:#dc2626';
+    return `<div class="mcard" style="${borderStyle}">
+      <div class="m-top">
+        <div><div class="m-name">${esc(m.name)} <span class="badge" style="${badgeStyle}">${esc(st.label)}</span></div><div class="m-res">***_**_***</div></div>
+        <button class="play-btn" type="button" data-market="${esc(m.name)}" ${st.open?'':'disabled'}>${st.open?'▶ PLAY':'CLOSED'}</button>
+      </div>
+      <div class="m-times"><span>◷ ${esc(st.note)}</span><span>• ${esc(m.days)}</span></div>
+    </div>`;
+  }).join('');
+}
+renderMarkets();
+setInterval(renderMarkets, 30000);
+
+$('gtypeList').innerHTML=GAME_TYPES.map(g=>`
+  <button type="button" class="gtype-card" data-gtype="${g.id}">
+    <div class="gtype-ico">${esc(g.ico)}</div>
+    <div class="gtype-name">${esc(g.name)}</div>
+    <div class="gtype-arr">›</div>
+  </button>`).join('');
+
+$('marketList').onclick=e=>{
+  const b=e.target.closest('[data-market]');if(!b)return;
+  selMarket=b.dataset.market;
+  show('marketGamePage');
+};
+
+$('gtypeList').onclick=e=>{
+  const c=e.target.closest('[data-gtype]');if(!c)return;
+  selGameType=GAME_TYPES.find(x=>x.id===c.dataset.gtype);if(!selGameType)return;
+  selSession='Open';
+  bidCart=[];
+  const mTitle=selMarket.charAt(0)+selMarket.slice(1).toLowerCase();
+  $('sessOpenLbl').textContent=`${mTitle} Open`;
+  $('sessCloseLbl').textContent=`${mTitle} Close`;
+  $('sessBanner').classList.toggle('hide',!selGameType.hasSession);
+  updateSessionBanner();
+  renderWorkspace();
+  renderCart();
+  show('bidPage');
+  if(selGameType.hasSession)$('sessModal').classList.remove('hide');
+};
+
+function updateSessionBanner(){
+  $('sessBadge').textContent=`${selSession.toUpperCase()} ACTIVE`;
+  $('sessDesc').textContent=`Bidding for ${selSession.toUpperCase()} Session (Single, Jodi, Pana)`;
+}
+$('sessChange').onclick=()=>$('sessModal').classList.remove('hide');
+$('sessClose').onclick=()=>$('sessModal').classList.add('hide');
+document.querySelectorAll('[data-sess]').forEach(btn=>{
+  btn.onclick=()=>{selSession=btn.dataset.sess;updateSessionBanner();$('sessModal').classList.add('hide')};
+});
+$('bidBack').onclick=()=>show('marketGamePage');
+
+function addBid(num,pts){
+  const n=String(num||'').trim(),p=Number(pts||0);
+  if(!n)return toast('Enter number / digit / pana');
+  if(!(p>0))return toast('Enter valid points');
+  const tag=selGameType.hasSession?` (${selSession})`:'';
+  bidCart.push({label:`${selGameType.name}${tag}: ${n}`,pts:p});
+  renderCart();
+}
+function renderCart(){
+  const wrap=$('bidCartWrap');
+  if(!bidCart.length){
+    wrap.innerHTML=`<div class="empty-bids"><div class="ico">＋</div><b>No bids added yet</b><small>Enter Digit/Pana/Jodi with points and tap Add more</small></div>`;
+  }else{
+    wrap.innerHTML=`<div class="cart-list">${bidCart.map((c,i)=>`
+      <div class="cart-item"><div><b>${esc(c.label)}</b></div><div style="display:flex;align-items:center;gap:8px"><b class="plus">${rs(c.pts)}</b><button type="button" class="cart-rm" data-rm="${i}">✕</button></div></div>`).join('')}</div>`;
+  }
+  $('bidCount').textContent=bidCart.length;
+  $('bidPoints').textContent=bidCart.reduce((s,c)=>s+c.pts,0);
+  $('bidSubmitAll').disabled=!bidCart.length;
+}
+$('bidCartWrap').onclick=e=>{const rm=e.target.closest('[data-rm]');if(!rm)return;bidCart.splice(+rm.dataset.rm,1);renderCart()};
+
+function renderWorkspace(){
+  const id=selGameType.id, ws=$('bidWorkspace');
+  if(id==='single_digit'){
+    const digits=['1','6','2','7','3','8','4','9','5','0'];
+    ws.innerHTML=`<div class="bid-card"><div class="lbl">Game Type</div><select id="sdSess"><option value="Open">Open</option><option value="Close">Close</option></select><div class="sd-grid">${digits.map(d=>`<div class="sd-tile"><div class="num">${d}</div><input type="number" min="1" placeholder="Enter Points" data-sd="${d}"></div>`).join('')}</div><div class="bid-add-wrap"><button type="button" class="btn-add-more" id="sdAdd">Add more</button></div></div>`;
+    $('sdSess').value=selSession; $('sdSess').onchange=e=>{selSession=e.target.value;updateSessionBanner()};
+    $('sdAdd').onclick=()=>{let k=0;ws.querySelectorAll('[data-sd]').forEach(i=>{const v=+i.value;if(v>0){addBid(i.dataset.sd,v);i.value='';k++}});if(!k)toast('Enter points on at least one digit')};
+    return;
+  }
+  if(id==='single_bulk'||id==='single_pana_bulk'||id==='double_pana_bulk'||id==='triple_pana_bulk'){
+    const nums=['1','2','3','4','5','6','7','8','9','0'];
+    ws.innerHTML=`<div class="bid-card"><div class="bid-row2"><div><div class="lbl">Game Type</div><select id="bSess"><option value="Open">Open</option><option value="Close">Close</option></select></div><div><div class="lbl">Points</div><input type="number" min="1" id="bPts" placeholder="Enter points"></div></div></div><div class="pad-box"><div class="pad-grid">${nums.map(n=>`<button type="button" class="pad-btn" data-bn="${n}">${n}</button>`).join('')}</div></div>`;
+    $('bSess').value=selSession; $('bSess').onchange=e=>{selSession=e.target.value;updateSessionBanner()};
+    ws.onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const p=+($('bPts').value||0);if(!(p>0))return toast('Enter points first');b.classList.add('on');addBid(b.dataset.bn,p)};
+    return;
+  }
+  if(id==='jodi_bulk'){
+    const jodis=Array.from({length:100},(_,i)=>String(i).padStart(2,'0'));
+    ws.innerHTML=`<div class="bid-card"><div class="bid-row2"><div><div class="lbl">Game Type</div><select disabled><option>Jodi</option></select></div><div><div class="lbl">Points</div><input type="number" min="1" id="jPts" placeholder="Enter points"></div></div></div><div class="pad-box"><div class="jodi-note">Tap a Jodi to add points • Long press to remove</div><div class="jodi-grid">${jodis.map(j=>`<button type="button" class="jodi-btn" data-jb="${j}">${j}</button>`).join('')}</div></div>`;
+    ws.onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;const p=+($('jPts').value||0);if(!(p>0))return toast('Enter points first');b.classList.add('on');addBid(b.dataset.jb,p)};
+    return;
+  }
+  if(id==='half_sangam_a'||id==='half_sangam_b'||id==='full_sangam'){
+    const l1=id==='half_sangam_b'?'Open Digit':'Open Pana';
+    const l2=id==='half_sangam_a'?'Close Digit':'Close Pana';
+    ws.innerHTML=`<div class="bid-card"><div class="bid-row2"><div><div class="lbl">${l1}</div><input id="s1" placeholder="${l1}"></div><div><div class="lbl">${l2}</div><input id="s2" placeholder="${l2}"></div></div><div class="lbl" style="margin-top:10px">Points</div><input type="number" min="1" id="sPts" placeholder="Enter Points"><div class="bid-add-wrap"><button type="button" class="btn-add-more" id="sAdd">Add more</button></div></div>`;
+    $('sAdd').onclick=()=>{const a=$('s1').value.trim(),b=$('s2').value.trim(),p=+($('sPts').value||0);if(!a||!b)return toast('Fill both fields');addBid(`${a}-${b}`,p);$('s1').value='';$('s2').value='';$('sPts').value=''};
+    return;
+  }
+  if(id==='odd_even'){
+    ws.innerHTML=`<div class="bid-card"><div class="lbl">Game Type</div><select id="oeSess"><option value="Open">Open</option><option value="Close">Close</option></select><div class="chk-row"><label class="chk-lbl"><input type="checkbox" id="oeOdd"> Add Odd Digits</label><label class="chk-lbl"><input type="checkbox" id="oeEven"> Add Even Digits</label></div><div class="lbl" style="margin-top:10px">Points</div><input type="number" min="1" id="oePts" placeholder="Enter Points"><div class="bid-add-wrap"><button type="button" class="btn-add-more" id="oeAdd">Add more</button></div></div>`;
+    $('oeSess').value=selSession; $('oeSess').onchange=e=>{selSession=e.target.value;updateSessionBanner()};
+    $('oeAdd').onclick=()=>{const p=+($('oePts').value||0);if(!(p>0))return toast('Enter points');if($('oeOdd').checked)addBid('ODD',p);if($('oeEven').checked)addBid('EVEN',p);if(!$('oeOdd').checked&&!$('oeEven').checked)toast('Select Odd or Even')};
+    return;
+  }
+  const ph=id==='all_in_one'?'Enter Digit/Pana/Jodi':`Enter ${selGameType.name}`;
+  const sessHtml=selGameType.hasSession?`<div class="lbl">Game Type</div><select id="gSess"><option value="Open">Open</option><option value="Close">Close</option></select>`:'';
+  ws.innerHTML=`<div class="bid-card">${sessHtml}<div class="bid-row2" style="margin-top:8px"><div><div class="lbl">${esc(ph)}</div><input id="gNum" placeholder="${esc(ph)}"></div><div><div class="lbl">Points</div><input type="number" min="1" id="gPts" placeholder="Enter points"></div></div><div class="bid-add-wrap"><button type="button" class="btn-add-more" id="gAdd">Add more</button></div></div>`;
+  if(selGameType.hasSession){$('gSess').value=selSession;$('gSess').onchange=e=>{selSession=e.target.value;updateSessionBanner()}}
+  $('gAdd').onclick=()=>{addBid($('gNum').value.trim(),+($('gPts').value||0));$('gNum').value='';$('gPts').value=''};
+}
+
+$('bidSubmitAll').onclick=async()=>{
+  if(!bidCart.length)return;
+  const tot=bidCart.reduce((s,c)=>s+c.pts,0);
+  if(db&&tot>db.me.bal)return toast('Not enough wallet balance. Please deposit.');
+  await act($('bidSubmitAll'),async()=>{
+    for(const c of bidCart){await api('/api/orders',{category:selMarket,item:c.label,price:c.pts,quantity:1})}
+    bidCart=[];await refresh();toast('Bids submitted successfully');show('historyPage');
+  });
+};
+
+$('presets').onclick=e=>{const b=e.target.closest('.preset');if(!b)return;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',x===b));$('dAmt').value=b.dataset.amt};
+$('fDep').onsubmit=e=>{e.preventDefault();const a=+$('dAmt').value;if(!(a>=300))return toast('Minimum deposit is ₹300');act(e.submitter,async()=>{await api('/api/deposits',{amount:a,utr:$('dUtr').value.trim()});await refresh();e.target.reset();toast('Deposit request sent');show('passbookPage')})};
+$('fWd').onsubmit=e=>{e.preventDefault();const a=+$('wAmt').value;if($('wAcc').value.trim()!==$('wAcc2').value.trim())return toast('Account numbers do not match');act(e.submitter,async()=>{await api('/api/withdrawals',{amount:a,account_name:$('wHolder').value.trim(),account_number:$('wAcc').value.trim(),bank_name:$('wBank').value.trim(),ifsc:$('wIfsc').value.trim().toUpperCase()});await refresh();e.target.reset();toast('Withdrawal request submitted');show('passbookPage')})};
+
+const stTag=s=>`<span class="tag ${s}">${s==='done'?'Approved':s==='pending'?'Pending':'Rejected'}</span>`;
+function render(){
+  if(!db)return;
+  const u=db.me, bal=rs(u.bal);
+  $('balTop').textContent=bal; $('mgBal').textContent=bal; $('bpBal').textContent=bal;
+  $('dBal').textContent=bal; $('wBalTop').textContent=bal; $('pBal').textContent=bal; $('fBal').textContent=bal;
+  if(selMarket&&selGameType){$('mgTitle').textContent=selMarket;$('bpTitle').textContent=`${selMarket} ${selGameType.name}`}
+  $('dName').textContent='@'+u.name; $('dMob').textContent='+91 '+u.mob;
+  $('wNameTop').textContent='@'+u.name; $('wMobTop').textContent='+91 '+u.mob;
+  $('drName').textContent=u.name; $('drMob').textContent='+91 '+u.mob; $('dAvatar').textContent=(u.name||'U').slice(0,2).toUpperCase();
+  const img=/^data:image\//.test(db.qr)?db.qr:'';
+  $('qrBox').innerHTML=img?`<img alt="QR" src="${esc(img)}">`:'<div class="note">No scanner uploaded yet.</div>';
+  $('upiTxt').textContent=db.upi?'UPI: '+db.upi:'UPI: Not set by admin yet';
+  $('myOrders').innerHTML=db.orders.length?db.orders.map(x=>`<div class="item"><div><b>${esc(x.category)} · ${esc(x.item)}</b><span>${when(x.at)}</span></div><b class="minus">-${rs(x.total)}</b></div>`).join(''):'<div class="note">No history yet</div>';
+  const tx=[...db.deps.map(x=>({...x,k:'Deposit',kind:'d'})),...db.wds.map(x=>({...x,k:'Withdraw',kind:'w'})),...db.adj.map(x=>({...x,k:x.amt>0?'Added by Admin':'Cut by Admin',kind:'a'}))].sort((a,b)=>b.at-a.at);
+  $('myTx').innerHTML=tx.length?tx.map(x=>`<div class="item"><div><b>${x.k} ${rs(Math.abs(x.amt))}</b><span>${when(x.at)}</span></div>${x.kind==='a'?`<b class="${x.amt>0?'plus':'minus'}">${x.amt>0?'+':'-'}${rs(Math.abs(x.amt))}</b>`:stTag(x.st)}</div>`).join(''):'<div class="note">No transactions yet</div>';
+}
+
+show('auth');
+if(token)refresh().then(()=>show('home')).catch(()=>{});
+}
+</script>
+</body>
+</html>

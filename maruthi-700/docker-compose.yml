@@ -1,0 +1,38 @@
+# One command to run everything on a server:   docker compose up -d
+# Put DB_PASSWORD, SECRET_KEY, ADMIN_USER and ADMIN_PASSWORD in a .env file next to this one.
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: maruthi700
+      POSTGRES_USER: maruthi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+  api:
+    build: .
+    restart: always
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgresql://maruthi:${DB_PASSWORD}@db:5432/maruthi700
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+    ports:
+      - "8000:8000"                 # user app (public)
+  admin:
+    build: .
+    restart: always
+    depends_on: [db]
+    command: ["uvicorn", "app.main:admin_app", "--host", "0.0.0.0", "--port", "9000"]
+    environment:
+      DATABASE_URL: postgresql://maruthi:${DB_PASSWORD}@db:5432/maruthi700
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:9000:9000"       # admin app: only reachable from the server itself (use an SSH tunnel)
+volumes:
+  pgdata:

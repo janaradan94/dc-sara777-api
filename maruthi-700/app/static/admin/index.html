@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC SARA777 Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<style>
+.top{background:var(--mr)}
+.top .who{font-size:13px;opacity:.85}
+.shell{max-width:1100px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font:800 28px 'Baloo 2',system-ui;color:var(--mr);line-height:1.1}
+.stats .alert b{color:var(--sf)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:last-child{grid-column:span 2}}
+.atabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.atabs button{background:var(--card);border:1px solid var(--line);color:var(--ink);white-space:nowrap;flex:none}
+.atabs button.on{background:var(--mr);color:#fff;border-color:var(--mr)}
+.atabs i{font-style:normal;background:var(--sf);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts button{min-height:38px;padding:0 12px;font-size:14px}
+.ok{background:var(--ok);color:#fff}.no{background:var(--bad);color:#fff}.adj{background:var(--gold);color:#3b1a00}
+.bank{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px;font-size:13px}
+.bank dt{color:var(--mute)}.bank dd{margin:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.item.pend{border-left:5px solid var(--sf)}
+.scan{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:640px){.scan{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:40}
+.modal .panel{width:min(100%,420px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.seg button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.seg button.on.add{background:var(--ok);color:#fff;border-color:var(--ok)}.seg button.on.cut{background:var(--bad);color:#fff;border-color:var(--bad)}
+.row2{display:flex;gap:8px;margin-top:16px}.row2 button{flex:1}
+.cancel{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<section id="auth" class="auth">
+  <div class="hero" style="background:linear-gradient(160deg,#7a1f12,#4a0f08)"><h1>DC SARA777</h1><p>Admin</p></div>
+  <div class="box">
+    <h3 style="font-size:26px">Admin login</h3>
+    <form id="fAdm">
+      <label for="aUser">Admin username</label><input id="aUser" required autocomplete="username">
+      <label for="aPw">Admin password</label><input id="aPw" type="password" required autocomplete="current-password">
+      <button class="s wide">Login as admin</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hide">
+<header class="top">
+  <h1>DC SARA777 <span class="who" id="admNameHdr">Admin</span></h1>
+  <a class="ghost" id="userAppLink" href="http://localhost:8000" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:12px;padding:0 12px;min-height:44px;font-size:14px;font-weight:600">User app</a>
+  <button class="ghost" id="editAdmName">Edit name</button>
+  <button class="ghost" id="reload">Refresh</button>
+  <button class="ghost" id="logout">Logout</button>
+</header>
+<main class="shell">
+  <div class="stats">
+    <div class="alert"><b id="sDep">0</b>Pending deposits</div>
+    <div class="alert"><b id="sWd">0</b>Pending withdrawals</div>
+    <div><b id="sOrd">0</b>Orders</div>
+    <div><b id="sUsers">0</b>Users</div>
+    <div><b id="sMoney">₹0</b>Money in all wallets</div>
+  </div>
+  <div class="atabs" id="atabs">
+    <button data-t="aAll" class="on">All activity</button>
+    <button data-t="aDep">Deposits<i id="bDep" class="hide"></i></button>
+    <button data-t="aWd">Withdrawals<i id="bWd" class="hide"></i></button>
+    <button data-t="aQr">Scanner</button>
+    <button data-t="aUsers">Users</button>
+    <button data-t="aOrders">Orders</button>
+  </div>
+  <div id="aAll" class="list"></div>
+  <div id="aDep" class="list hide"></div>
+  <div id="aWd" class="list hide"></div>
+  <div id="aQr" class="hide">
+    <div class="scan">
+      <div class="qr"><div id="aQrBox"></div><div class="upi" id="aUpiTxt"></div><div class="note">Users see this on the Deposit page</div></div>
+      <div class="panel">
+        <h3 style="font-size:22px">Change scanner</h3>
+        <label for="qrFile">New scanner (QR image)</label><input id="qrFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="padding-top:10px">
+        <label for="upiId">UPI ID shown under the scanner</label><input id="upiId" placeholder="shop@upi" maxlength="100">
+        <button class="p wide" id="saveQr">Save scanner</button>
+        <p class="note">The new scanner shows to all users straight away.</p>
+      </div>
+    </div>
+  </div>
+  <div id="aUsers" class="list hide"></div>
+  <div id="aOrders" class="list hide"></div>
+</main>
+</div>
+
+<div class="modal hide" id="adjModal" role="dialog" aria-modal="true" aria-labelledby="adjTitle">
+  <form class="panel" id="fAdj">
+    <h3 style="font-size:24px" id="adjTitle">Wallet money</h3>
+    <div class="note" id="adjWho" style="margin-top:4px"></div>
+    <div class="seg"><button type="button" class="add on" data-ty="add">Add money</button><button type="button" class="cut" data-ty="cut">Cut money</button></div>
+    <label for="adjAmt">Amount (₹)</label><input id="adjAmt" type="number" min="1" step="any" required>
+    <label for="adjWhy">Reason (the user sees this)</label><input id="adjWhy" required minlength="2" maxlength="200" placeholder="e.g. Cash received at shop">
+    <div class="row2"><button type="button" class="cancel" id="adjCancel">Cancel</button><button class="s" id="adjSave">Save</button></div>
+  </form>
+</div>
+
+<div class="modal hide" id="admNameModal" role="dialog" aria-modal="true">
+  <form class="panel" id="fAdmName">
+    <h3 style="font-size:22px">Change Admin Name</h3>
+    <label for="adminNameInp">Display Name</label>
+    <input id="adminNameInp" required maxlength="80" placeholder="Enter admin name">
+    <div class="row2"><button type="button" class="cancel" id="admNameCancel">Cancel</button><button class="s" id="admNameSave">Save</button></div>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const when=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+const TKEY='m700-admin-token';
+let token='';try{token=localStorage.getItem(TKEY)||''}catch(e){}
+function setToken(t){token=t||'';try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
+async function api(path,data){
+ let r;try{r=await fetch(path,{method:data===undefined?'GET':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data===undefined?undefined:JSON.stringify(data)})}catch(netErr){throw new Error('Cannot reach Admin server on port 9000. Run run.bat and keep both windows open.')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&token){setToken('');showLogin()}
+ if(!r.ok){const d=j.detail;throw new Error(typeof d==='string'?d:Array.isArray(d)?'Please check the details you entered':'Something went wrong. Try again.')}
+ return j}
+let db=null,busy=false;
+async function act(btn,fn){if(busy)return;busy=true;if(btn)btn.disabled=true;try{await fn()}catch(e){toast(e.message)}finally{busy=false;if(btn)btn.disabled=false}}
+async function refresh(){db=await api('/api/admin/state');render()}
+function showLogin(){$('auth').classList.remove('hide');$('app').classList.add('hide')}
+function showApp(){$('auth').classList.add('hide');$('app').classList.remove('hide')}
+
+$('fAdm').onsubmit=e=>{e.preventDefault();
+ act(e.submitter,async()=>{const j=await api('/api/admin/login',{username:$('aUser').value.trim(),password:$('aPw').value});
+  setToken(j.token);e.target.reset();await refresh();showApp()})};
+$('editAdmName').onclick=()=>{if(!db)return;$('adminNameInp').value=db.admin_name||'Admin';$('admNameModal').classList.remove('hide');$('adminNameInp').focus()};
+$('admNameCancel').onclick=()=>$('admNameModal').classList.add('hide');
+$('fAdmName').onsubmit=e=>{e.preventDefault();const nmVal=$('adminNameInp').value.trim();if(!nmVal)return;act($('admNameSave'),async()=>{await api('/api/admin/profile',{admin_name:nmVal});$('admNameModal').classList.add('hide');await refresh();toast('Admin name updated')})};
+$('logout').onclick=()=>{setToken('');db=null;showLogin()};
+$('reload').onclick=e=>act(e.currentTarget,async()=>{await refresh();toast('Up to date')});
+$('atabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('atabs').children].forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.t).classList.toggle('hide',x!==b)})};
+
+// deposits / withdrawals
+$('app').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,kind,id]=b.dataset.act.split(':');
+ if(kind==='u')return openAdj(+id);
+ const r=(kind==='d'?db.deps:db.wds).find(x=>String(x.id)===id);if(!r)return;
+ act(b,async()=>{await api(`/api/admin/${kind==='d'?'deposits':'withdrawals'}/${id}/review`,{action:a});await refresh();
+  toast(kind==='d'?(a==='approve'?`${rs(r.amt)} added to ${nmPlain(r.mob)}'s wallet`:'Deposit rejected'):(a==='approve'?'Withdrawal marked as paid':`Rejected, ${rs(r.amt)} returned to wallet`))})};
+
+// scanner
+let pendingQr='';
+$('qrFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('Image must be under 3 MB');e.target.value='';return}
+ const r=new FileReader();r.onload=()=>{pendingQr=r.result;$('aQrBox').innerHTML=`<img alt="New scanner" src="${esc(pendingQr)}">`};r.readAsDataURL(f)};
+$('saveQr').onclick=e=>act(e.currentTarget,async()=>{await api('/api/admin/scanner',{qr:pendingQr,upi:$('upiId').value.trim()});pendingQr='';$('qrFile').value='';await refresh();toast('Scanner updated for all users')});
+
+// add / cut wallet money
+let adjUser=null,adjType='add';
+function openAdj(id){adjUser=db.users.find(u=>u.id===id);if(!adjUser)return;adjType='add';setSeg();$('fAdj').reset();
+ $('adjWho').textContent=`${adjUser.name} · ${adjUser.mob} · balance ${rs(adjUser.bal)}`;$('adjModal').classList.remove('hide');$('adjAmt').focus()}
+function closeAdj(){$('adjModal').classList.add('hide');adjUser=null}
+function setSeg(){document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.ty===adjType));$('adjSave').textContent=adjType==='add'?'Add money':'Cut money'}
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;adjType=b.dataset.ty;setSeg()};
+$('adjCancel').onclick=closeAdj;
+$('adjModal').onclick=e=>{if(e.target===$('adjModal'))closeAdj()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&adjUser)closeAdj()});
+$('fAdj').onsubmit=e=>{e.preventDefault();const amt=+$('adjAmt').value;if(!(amt>0))return toast('Enter an amount');
+ if(adjType==='cut'&&amt>adjUser.bal)return toast(`Can't cut more than the balance (${rs(adjUser.bal)})`);
+ const u=adjUser;
+ act($('adjSave'),async()=>{await api(`/api/admin/users/${u.id}/adjust`,{type:adjType,amount:amt,reason:$('adjWhy').value.trim()});closeAdj();await refresh();
+  toast(`${rs(amt)} ${adjType==='add'?'added to':'cut from'} ${u.name}'s wallet`)})};
+
+// draw
+const stTag=(s,kind)=>`<span class="tag ${s}">${s==='done'?(kind==='w'?'Paid':'Approved'):s==='pending'?'Pending':'Rejected'}</span>`;
+let users={};
+const nmPlain=m=>users[m]?users[m].name:m;
+const nm=m=>users[m]?`${esc(users[m].name)} (${esc(m)})`:esc(m);
+const pendFirst=(a,b)=>(a.st==='pending'?0:1)-(b.st==='pending'?0:1)||b.at-a.at;
+function render(){
+ if(!db)return;
+ users={};db.users.forEach(u=>users[u.mob]=u);
+ const pd=db.deps.filter(x=>x.st==='pending').length,pw=db.wds.filter(x=>x.st==='pending').length;
+ $('sDep').textContent=pd;$('sWd').textContent=pw;$('sOrd').textContent=db.orders.length;$('sUsers').textContent=db.users.length;
+ $('sMoney').textContent=rs(db.users.reduce((s,u)=>s+u.bal,0));
+ $('bDep').textContent=pd;$('bDep').classList.toggle('hide',!pd);$('bWd').textContent=pw;$('bWd').classList.toggle('hide',!pw);
+
+ const all=[
+  ...db.deps.map(x=>({at:x.at,t:`Deposit ${rs(x.amt)}`,who:x.mob,d:`UTR: ${esc(x.utr)}`,tag:stTag(x.st,'d')})),
+  ...db.wds.map(x=>({at:x.at,t:`Withdraw ${rs(x.amt)}`,who:x.mob,d:`${esc(x.bank)} · A/c ${esc(x.acc)} · ${esc(x.ifsc)}`,tag:stTag(x.st,'w')})),
+  ...db.orders.map(x=>({at:x.at,t:`Order: ${x.qty} × ${esc(x.item)}`,who:x.mob,d:`${rs(x.price)} each · total ${rs(x.total)}`})),
+  ...db.adj.map(x=>({at:x.at,t:`${x.amt>0?'Added':'Cut'} ${rs(Math.abs(x.amt))} by admin`,who:x.mob,d:esc(x.reason),tag:'<span class="tag admin">Admin</span>'})),
+  ...db.users.map(x=>({at:x.at,t:'New user registered',who:x.mob,d:esc(x.mail)}))
+ ].sort((a,b)=>b.at-a.at).slice(0,300);
+ $('aAll').innerHTML=all.length?all.map(x=>`<div class="item"><div><b>${x.t}</b><span>${nm(x.who)}${x.d?' · '+x.d:''} · ${when(x.at)}</span></div>${x.tag||''}</div>`).join(''):'<div class="empty">Nothing yet. Registrations, deposits, withdrawals and orders will show here.</div>';
+
+ $('aDep').innerHTML=db.deps.length?[...db.deps].sort(pendFirst).map(x=>`<div class="item${x.st==='pending'?' pend':''}"><div><b>${rs(x.amt)} · ${nm(x.mob)}</b><span>UTR: ${esc(x.utr)} · ${when(x.at)}</span></div>${x.st==='pending'?`<div class="acts"><button class="ok" data-act="approve:d:${x.id}">Approve</button><button class="no" data-act="reject:d:${x.id}">Reject</button></div>`:stTag(x.st,'d')}</div>`).join(''):'<div class="empty">No deposit requests</div>';
+
+ $('aWd').innerHTML=db.wds.length?[...db.wds].sort(pendFirst).map(x=>`<div class="item${x.st==='pending'?' pend':''}"><div><b>${rs(x.amt)} · ${nm(x.mob)}</b>
+  <dl class="bank"><dt>Name</dt><dd>${esc(x.name)}</dd><dt>A/c no</dt><dd>${esc(x.acc)}</dd><dt>Bank</dt><dd>${esc(x.bank)}</dd><dt>IFSC</dt><dd>${esc(x.ifsc)}</dd></dl><span>${when(x.at)}</span></div>
+  ${x.st==='pending'?`<div class="acts"><button class="ok" data-act="approve:w:${x.id}">Paid</button><button class="no" data-act="reject:w:${x.id}">Reject &amp; return</button></div>`:stTag(x.st,'w')}</div>`).join(''):'<div class="empty">No withdrawal requests</div>';
+
+ const img=/^data:image\//.test(db.qr)?db.qr:'';
+ if(!pendingQr)$('aQrBox').innerHTML=img?`<img alt="Current scanner" src="${esc(img)}">`:'<div class="none">No scanner yet. Upload one.</div>';
+ $('aUpiTxt').textContent=db.upi?'UPI: '+db.upi:'';
+ if(document.activeElement!==$('upiId'))$('upiId').value=db.upi||'';
+ $('admNameHdr').textContent=db.admin_name||'Admin';
+
+ const oc={};db.orders.forEach(o=>oc[o.mob]=(oc[o.mob]||0)+1);
+ $('aUsers').innerHTML=db.users.length?db.users.map(x=>`<div class="item"><div><b>${esc(x.name)} · ${rs(x.bal)}</b><span>${esc(x.mob)}${x.mail?' · '+esc(x.mail):''} · ${oc[x.mob]||0} orders · joined ${when(x.at)}</span></div><div class="acts"><button class="adj" data-act="adj:u:${x.id}">Add / Cut money</button></div></div>`).join(''):'<div class="empty">No users yet</div>';
+
+ $('aOrders').innerHTML=db.orders.length?db.orders.map(x=>`<div class="item"><div><b>${esc(x.item)}</b><span>${nm(x.mob)} · ${esc(x.category)} · ${x.qty} × ${rs(x.price)} · ${when(x.at)}</span></div><b>${rs(x.total)}</b></div>`).join(''):'<div class="empty">No orders yet</div>';
+}
+
+if(token)refresh().then(showApp).catch(()=>{});
+setInterval(()=>{if(!token||busy||document.hidden||adjUser||$('app').classList.contains('hide'))return;const f=document.activeElement;if(f&&f.tagName==='INPUT')return;refresh().catch(()=>{})},10000);
+}
+</script>
+</body>
+</html>

@@ -407,14 +407,16 @@ def health():
 user_api.add_api_route("/api/health", health)
 admin_api.add_api_route("/api/health", health)
 
-CORS_ORIGINS = [
-    o.strip()
-    for o in os.environ.get(
-        "CORS_ORIGINS",
-        "http://localhost:8000,http://127.0.0.1:8000,http://localhost:9000,http://127.0.0.1:9000",
-    ).split(",")
-    if o.strip()
+DEFAULT_CORS_ORIGINS = [
+    "https://legendary-bienenstitch-2a38c0.netlify.app",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:9000",
+    "http://127.0.0.1:9000",
 ]
+
+_env_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+CORS_ORIGINS = list(dict.fromkeys(DEFAULT_CORS_ORIGINS + _env_origins))
 
 STATIC = Path(__file__).parent / "static"
 

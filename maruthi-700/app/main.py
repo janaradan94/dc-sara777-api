@@ -436,14 +436,14 @@ CORS_ORIGINS = list(dict.fromkeys(DEFAULT_CORS_ORIGINS + _env_origins))
 
 STATIC = Path(__file__).parent / "static"
 
+create_tables()  # make sure the database tables exist before the app starts
+
 user_app = FastAPI(title="DC SARA777 - User API", version="1.0.0")
-user_app.add_event_handler("startup", create_tables)
 user_app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 user_app.include_router(user_api)
 user_app.mount("/", StaticFiles(directory=STATIC / "user", html=True), name="user")
 
 admin_app = FastAPI(title="DC SARA777 - Admin API", version="1.0.0")
-admin_app.add_event_handler("startup", create_tables)
 admin_app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 admin_app.include_router(admin_api)
 admin_app.mount("/", StaticFiles(directory=STATIC / "admin", html=True), name="admin")

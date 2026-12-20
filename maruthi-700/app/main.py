@@ -404,6 +404,22 @@ def health():
     return {"ok": True}
 
 
+def create_tables():
+    """Runs your .sql table file when the app starts, so an empty database (like on Render) gets its tables.
+    Your SQL uses CREATE TABLE IF NOT EXISTS, so running it every start is safe and never deletes data."""
+    here = Path(__file__).resolve().parent
+    names = ("schema.sql", "db.sql", "database.sql", "tables.sql", "init.sql")
+    candidates = [d / n for d in (here, here.parent, here / "db", here.parent / "db") for n in names]
+    candidates += sorted(here.glob("*.sql")) + sorted(here.parent.glob("*.sql"))
+    sql_file = next((p for p in candidates if p.is_file()), None)
+    if sql_file is None:
+        print("WARNING: no .sql table file found next to main.py - tables were NOT created")
+        return
+    with pool.connection() as conn:
+        conn.execute(sql_file.read_text(encoding="utf-8"))
+    print(f"Tables ready (from {sql_file.name})")
+
+
 user_api.add_api_route("/api/health", health)
 admin_api.add_api_route("/api/health", health)
 
@@ -421,11 +437,13 @@ CORS_ORIGINS = list(dict.fromkeys(DEFAULT_CORS_ORIGINS + _env_origins))
 STATIC = Path(__file__).parent / "static"
 
 user_app = FastAPI(title="DC SARA777 - User API", version="1.0.0")
+user_app.add_event_handler("startup", create_tables)
 user_app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 user_app.include_router(user_api)
 user_app.mount("/", StaticFiles(directory=STATIC / "user", html=True), name="user")
 
 admin_app = FastAPI(title="DC SARA777 - Admin API", version="1.0.0")
+admin_app.add_event_handler("startup", create_tables)
 admin_app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 admin_app.include_router(admin_api)
 admin_app.mount("/", StaticFiles(directory=STATIC / "admin", html=True), name="admin")
